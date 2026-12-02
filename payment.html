@@ -1,0 +1,367 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodieHub | Payment</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #fff7f1;
+    color: #292929;
+    transition: .3s;
+}
+
+body.dark {
+    background: #171717;
+    color: white;
+}
+
+header {
+    background: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 12px #0001;
+}
+
+.dark header, .dark .payment-card,
+.dark .summary {
+    background: #292929;
+    color: white;
+}
+
+.logo {
+    color: #fc641e;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.theme {
+    background: #222;
+    color: white;
+}
+
+.container {
+    width: 90%;
+    max-width: 1050px;
+    margin: 40px auto;
+}
+
+h1 {
+    margin-bottom: 25px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 25px;
+}
+
+.payment-card, .summary {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #00000010;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+.payment-option:hover,
+.payment-option:has(input:checked) {
+    border: 2px solid #fc641e;
+    background: #fff5ef;
+}
+
+.dark .payment-option:has(input:checked) {
+    background: #493023;
+}
+
+.payment-option input {
+    accent-color: #fc641e;
+    width: 18px;
+    height: 18px;
+}
+
+.payment-option span {
+    font-size: 23px;
+}
+
+input[type="text"], input[type="password"] {
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.primary {
+    background: #fc641e;
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+    font-size: 16px;
+}
+
+.summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 17px 0;
+}
+
+.total {
+    color: #fc641e;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#paymentDetails {
+    margin-top: 20px;
+}
+
+#message {
+    color: #fc641e;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.back {
+    background: #eee;
+    margin-bottom: 20px;
+}
+
+@media(max-width:700px) {
+    .layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🍔 FoodieHub</div>
+    <button class="theme" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</header>
+
+<div class="container">
+
+<button class="back" onclick="history.back()">← Back</button>
+
+<h1>💳 Complete Your Payment</h1>
+
+<div class="layout">
+
+<div class="payment-card">
+
+<h2>Select Payment Method</h2>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="UPI">
+<span>📱</span>
+<div><b>UPI</b><p>Pay using your UPI ID</p></div>
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="Google Pay">
+<span>🟢</span>
+<div><b>Google Pay</b><p>Pay using Google Pay</p></div>
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="PhonePe">
+<span>🟣</span>
+<div><b>PhonePe</b><p>Pay using PhonePe</p></div>
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="Paytm">
+<span>🔵</span>
+<div><b>Paytm</b><p>Pay using Paytm</p></div>
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="Card">
+<span>💳</span>
+<div><b>Credit / Debit Card</b><p>Visa, Mastercard and more</p></div>
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="COD">
+<span>💵</span>
+<div><b>Cash on Delivery</b><p>Pay when your food arrives</p></div>
+</label>
+
+<div id="paymentDetails"></div>
+
+<button class="primary" onclick="placeOrder()">
+Pay / Place Order →
+</button>
+
+<p id="message"></p>
+
+</div>
+
+<div class="summary">
+<h2>Order Summary</h2>
+
+<div id="items"></div>
+
+<hr>
+
+<p><span>Subtotal</span><b>₹<span id="subtotal">0</span></b></p>
+<p><span>Delivery Fee</span><b>₹<span id="delivery">30</span></b></p>
+<p><span>Taxes</span><b>₹<span id="tax">0</span></b></p>
+
+<hr>
+
+<p class="total">
+<span>Total</span>
+<span>₹<span id="total">0</span></span>
+</p>
+
+</div>
+</div>
+</div>
+
+<script>
+
+// GET CART FROM PREVIOUS PAGE
+let cart = JSON.parse(sessionStorage.getItem("foodieCart") || "[]");
+
+let subtotal = cart.reduce(
+    (sum,item) => sum + item.price * item.quantity, 0
+);
+
+let delivery = cart.length ? 30 : 0;
+let tax = Math.round(subtotal * 0.05);
+let total = subtotal + delivery + tax;
+
+document.getElementById("subtotal").innerText = subtotal;
+document.getElementById("delivery").innerText = delivery;
+document.getElementById("tax").innerText = tax;
+document.getElementById("total").innerText = total;
+
+document.getElementById("items").innerHTML = cart.length
+? cart.map(item => `
+    <p>
+    <span>${item.name} × ${item.quantity}</span>
+    <b>₹${item.price * item.quantity}</b>
+    </p>
+`).join("")
+: "<p>Your cart is empty.</p>";
+
+// PAYMENT DETAILS
+
+document.querySelectorAll('input[name="payment"]').forEach(option => {
+    option.addEventListener("change", function() {
+
+        let method = this.value;
+        let box = document.getElementById("paymentDetails");
+
+        if(method === "UPI") {
+            box.innerHTML = `
+                <h3>Enter UPI ID</h3>
+                <input type="text" id="upi" placeholder="example@upi">
+            `;
+        }
+        else if(method === "Card") {
+            box.innerHTML = `
+                <h3>Card Details</h3>
+                <input type="text" placeholder="Card Number">
+                <input type="text" placeholder="Cardholder Name">
+                <p style="margin-top:10px">
+                Use a secure payment gateway for actual card payments.
+                </p>
+            `;
+        }
+        else {
+            box.innerHTML = `<p style="margin-top:15px">
+                Selected: ${method === "COD" ? "Cash on Delivery" : method}
+            </p>`;
+        }
+    });
+});
+
+// PLACE ORDER
+
+function placeOrder() {
+
+    let selected = document.querySelector(
+        'input[name="payment"]:checked'
+    );
+
+    let message = document.getElementById("message");
+
+    if(cart.length === 0) {
+        message.innerText = "Your cart is empty!";
+        return;
+    }
+
+    if(!selected) {
+        message.innerText = "Please select a payment method!";
+        return;
+    }
+
+    if(selected.value === "UPI") {
+        let upi = document.getElementById("upi");
+
+        if(!upi || !/^[\w.-]+@[\w.-]+$/.test(upi.value.trim())) {
+            message.innerText = "Please enter a valid UPI ID!";
+            return;
+        }
+    }
+
+    message.innerText =
+        `Demo order successful! Total: ₹${total}. Payment: ${selected.value === "COD" ? "Cash on Delivery" : selected.value + " (Demo)"}.`;
+
+    sessionStorage.removeItem("foodieCart");
+}
+
+// DARK MODE
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    let dark = document.body.classList.contains("dark");
+
+    document.getElementById("themeBtn").innerText =
+        dark ? "☀️" : "🌙";
+
+    localStorage.setItem("foodieTheme", dark ? "dark" : "light");
+}
+
+if(localStorage.getItem("foodieTheme") === "dark") {
+    document.body.classList.add("dark");
+    document.getElementById("themeBtn").innerText = "☀️";
+}
+
+</script>
+
+</body>
+</html>
